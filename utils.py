@@ -4,8 +4,8 @@ from typing import Optional
 from collections import defaultdict
 from torchvision import datasets, transforms
 
-def prepare_data(name:str , batch_size:int, n_ticks:Optional[int], path:str = "./data"):
-    
+def prepare_data(name:str , batch_size:int, n_ticks:Optional[int], path:str = "./data", device: Optional[str]=None):
+    print(f"Preparing DATA: {name} & device: {device}")
     if name == 'MNIST':
         transform = transforms.Compose([
             transforms.ToTensor(),
@@ -52,9 +52,13 @@ def prepare_data(name:str , batch_size:int, n_ticks:Optional[int], path:str = ".
             labels = labels[:valid_len]
 
             B = valid_len // n_ticks
-            images = images.view(B, n_ticks, 1, 28, 28)
-            labels = labels.view(B, n_ticks)
-
+            if device is None:
+                images = images.view(B, n_ticks, 1, 28, 28)
+                labels = labels.view(B, n_ticks)
+            elif device == 'mps':
+                images = images.reshape(B, n_ticks, 1, 28, 28)
+                labels = labels.reshape(B, n_ticks)
+                    
             # Compute running mode with tie-breaking (larger number wins)
             new_labels = []
             for row in labels:
@@ -104,8 +108,13 @@ def prepare_data(name:str , batch_size:int, n_ticks:Optional[int], path:str = ".
             labels = labels[:valid_len]
 
             B = valid_len // n_ticks
-            images = images.view(B, n_ticks, 3, 28, 28)
-            labels = labels.view(B, n_ticks)
+            if device is None:
+                images = images.view(B, n_ticks, 3, 28, 28)
+                labels = labels.view(B, n_ticks)
+            elif device == 'mps':
+                images = images.reshape(B, n_ticks, 3, 28, 28)
+                labels = labels.reshape(B, n_ticks)
+                
 
             # Compute running mode with tie-breaking (larger number wins)
             new_labels = []

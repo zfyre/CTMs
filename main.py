@@ -325,8 +325,10 @@ if __name__ == "__main__":
     
     # --- Prepare Data ---
     print(f"Preparing {args.name} Dataset")
-    trainloader, testloader = prepare_data(args.name, args.batch_size, args.path)
-    
+    if device.type == 'mps':
+        trainloader, testloader = prepare_data(args.name, args.batch_size, args.path, device=device.type)
+    else:
+        trainloader, testloader = prepare_data(args.name, args.batch_size, args.path)
     # --- Prepare Model ---
     assert(args.num_ticks >= args.num_memory)
     
